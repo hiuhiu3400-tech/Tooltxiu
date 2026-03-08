@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>SUNWIN REAL-TIME DECRYPTOR</title>
+    <style>
+        /* Giữ nguyên CSS cũ của bạn, tôi chỉ bổ sung logic JS */
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Source+Code+Pro:wght@400;700&display=swap');
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: #020205; color: #00f2ff; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Orbitron', sans-serif; }
+        .hacker-box { width: 380px; background: #000; border: 2px solid #00f2ff; border-radius: 10px; padding: 20px; box-shadow: 0 0 25px rgba(0, 242, 255, 0.3); }
+        .display-screen { height: 220px; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; }
+        .result-main { font-size: 65px; font-weight: 900; color: #111; }
+        .glow-tai { color: #ff3131 !important; text-shadow: 0 0 30px #ff3131 !important; }
+        .glow-xiu { color: #00f2ff !important; text-shadow: 0 0 30px #00f2ff !important; }
+        .log-item { font-size: 11px; padding: 6px; border-bottom: 1px solid #111; display: flex; justify-content: space-between; }
+    </style>
+</head>
+<body>
+
+<div class="hacker-box">
+    <div id="tab-predict" class="display-screen">
+        <div class="session-info">ID: <span id="sess-ui">CONNECTING...</span></div>
+        <div class="result-main" id="res-ui">----</div>
+        <div class="dice-info" id="dice-ui">WAITING...</div>
+    </div>
+</div>
+
+<script>
+    const API_URL = "https://wtxmd52.tele68.com/v1/txmd5/sessions";
+    let lastSession = 0;
+
+    async function fetchData() {
+        try {
+            const response = await fetch(API_URL);
+            const json = await response.json();
+            
+            // FIX: Đảm bảo dữ liệu lấy từ .data[0] là phiên mới nhất
+            const latest = json.data && json.data.length > 0 ? json.data[0] : null;
+            
+            if (!latest) return;
+
+            if (latest.session !== lastSession) {
+                lastSession = latest.session;
+                const total = latest.result.reduce((a, b) => a + b, 0);
+                const resultLabel = total > 10 ? "TÀI" : "XỈU";
+
+                document.getElementById('sess-ui').innerText = "#" + latest.session;
+                const resUI = document.getElementById('res-ui');
+                resUI.className = "result-main " + (resultLabel === "TÀI" ? "glow-tai" : "glow-xiu");
+                resUI.innerText = resultLabel;
+                document.getElementById('dice-ui').innerText = `DICE: ${latest.result.join("-")} (${total})`;
+            }
+        } catch (e) {
+            console.error("Lỗi kết nối:", e);
+        }
+    }
+
+    setInterval(fetchData, 2000);
+    fetchData();
+</script>
+</body>
+</html>
